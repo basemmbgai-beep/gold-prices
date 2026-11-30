@@ -2,7 +2,15 @@ plugins { id 'com.android.application' }
 android {
     namespace 'com.gravi.gold'
     compileSdk 34
-    defaultConfig { applicationId "com.gravi.gold"; minSdk 24; targetSdk 34; versionCode 1; versionName "1.0" }
+    defaultConfig {
+        applicationId "com.gravi.gold"; minSdk 24; targetSdk 34
+        versionCode (project.findProperty('vCode') ?: '1').toInteger()
+        versionName (project.findProperty('vName') ?: '1.01')
+    }
+    signingConfigs {
+        debug { storeFile file('debug.keystore'); storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android' }
+    }
     buildTypes { release { minifyEnabled false } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
+dependencies { implementation 'androidx.core:core:1.12.0' }

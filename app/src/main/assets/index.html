@@ -23,6 +23,7 @@ header{display:flex;align-items:center;gap:.6em;justify-content:space-between;ba
 .tools{display:flex;gap:.4em;flex:none}
 .btn{background:#ffffff1a;border:1px solid #ffffff22;color:var(--text);border-radius:.7em;padding:.45em .7em;font:inherit;font-size:.8em;cursor:pointer}
 .btn:active{transform:scale(.96)}
+.btn.upd{background:#ffd23f;color:#222;border-color:#ffd23f;font-weight:800;animation:pulse 1.2s infinite}
 .btn.gold{background:var(--gold);color:#222;border-color:var(--gold);font-weight:700}
 .spot{display:grid;grid-template-columns:1fr auto;gap:.4em;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:1em;padding:.8em 1em}
 .spot .lbl{color:var(--mute);font-size:.7em}
@@ -69,7 +70,7 @@ select,input[type=text],input[type=number]{width:100%;background:var(--bg);color
 <div class="app">
   <header>
     <div class="brand"><div class="logo"></div><div><h1 id="shopName"></h1><small id="subTitle"></small></div></div>
-    <div class="tools"><button class="btn" id="fsBtn">⛶</button><button class="btn gold" id="setBtn">⚙</button></div>
+    <div class="tools"><button class="btn upd" id="updBtn" style="display:none"></button><button class="btn" id="fsBtn">⛶</button><button class="btn gold" id="setBtn">⚙</button></div>
   </header>
 
   <section class="spot">
@@ -121,17 +122,17 @@ const COUNTRIES = [
   {id:'KW',f:'🇰🇼',n:{ar:'الكويت',tr:'Kuveyt',en:'Kuwait',nl:'Koeweit'},c:['KWD','USD','EUR'],l:'ar'}
 ];
 const T = {
-  ar:{sub:'أسعار الذهب المباشرة',spot:'الأونصة العالمية (XAU/USD)',gram:'غرام',ounce:'أونصة',k:'عيار',live:'مباشر · تحديث كل ١٠ ثوانٍ',off:'لا يوجد اتصال – آخر سعر محفوظ',
+  ar:{update:'تحديث',sub:'أسعار الذهب المباشرة',spot:'الأونصة العالمية (XAU/USD)',gram:'غرام',ounce:'أونصة',k:'عيار',live:'مباشر · تحديث كل ١٠ ثوانٍ',off:'لا يوجد اتصال – آخر سعر محفوظ',
     set:'الإعدادات',shop:'اسم المحل',lang:'اللغة',country:'الدولة',cur:'العملات المعروضة (حتى ٤)',hcur:'اضغط لاختيار/إلغاء العملة',mark:'هامش على السعر % (اختياري)',
     ovr:'سعر صرف يدوي (1 دولار = ؟) – اختياري',hovr:'اتركه فارغاً لاستخدام السعر التلقائي. مفيد لليرة السورية لأن السعر الرسمي يختلف عن سعر السوق.',
     save:'حفظ',cancel:'إلغاء',upd:'آخر تحديث',foot:'الأسعار إرشادية، المصدر: أسعار الذهب العالمية وأسعار الصرف. تأكد من السعر في المحل قبل البيع.',defShop:'محل الذهب',pure:'ذهب خالص'},
-  tr:{sub:'Canlı Altın Fiyatları',spot:'Global Ons (XAU/USD)',gram:'Gram',ounce:'Ons',k:'Ayar',live:'Canlı · 10 sn’de bir güncellenir',off:'Bağlantı yok – son kayıtlı fiyat',
+  tr:{update:'Güncelle',sub:'Canlı Altın Fiyatları',spot:'Global Ons (XAU/USD)',gram:'Gram',ounce:'Ons',k:'Ayar',live:'Canlı · 10 sn’de bir güncellenir',off:'Bağlantı yok – son kayıtlı fiyat',
     set:'Ayarlar',shop:'Dükkan adı',lang:'Dil',country:'Ülke',cur:'Gösterilecek para birimleri (en çok 4)',hcur:'Seçmek/kaldırmak için dokunun',mark:'Fiyat farkı % (isteğe bağlı)',
     ovr:'Manuel kur (1 USD = ?) – isteğe bağlı',hovr:'Otomatik kur için boş bırakın.',save:'Kaydet',cancel:'İptal',upd:'Son güncelleme',foot:'Fiyatlar bilgilendirme amaçlıdır.',defShop:'Kuyumcu',pure:'Saf altın'},
-  en:{sub:'Live Gold Prices',spot:'World Ounce (XAU/USD)',gram:'Gram',ounce:'Ounce',k:'Karat',live:'Live · updates every 10 s',off:'Offline – showing last saved price',
+  en:{update:'Update',sub:'Live Gold Prices',spot:'World Ounce (XAU/USD)',gram:'Gram',ounce:'Ounce',k:'Karat',live:'Live · updates every 10 s',off:'Offline – showing last saved price',
     set:'Settings',shop:'Shop name',lang:'Language',country:'Country',cur:'Currencies shown (up to 4)',hcur:'Tap to toggle a currency',mark:'Price margin % (optional)',
     ovr:'Manual rate (1 USD = ?) – optional',hovr:'Leave empty to use the automatic rate.',save:'Save',cancel:'Cancel',upd:'Last update',foot:'Prices are indicative only.',defShop:'Gold Shop',pure:'Pure gold'},
-  nl:{sub:'Live goudprijzen',spot:'Wereldwijde troy ounce (XAU/USD)',gram:'Gram',ounce:'Ounce',k:'Karaat',live:'Live · ververst elke 10 s',off:'Offline – laatst opgeslagen prijs',
+  nl:{update:'Update',sub:'Live goudprijzen',spot:'Wereldwijde troy ounce (XAU/USD)',gram:'Gram',ounce:'Ounce',k:'Karaat',live:'Live · ververst elke 10 s',off:'Offline – laatst opgeslagen prijs',
     set:'Instellingen',shop:'Winkelnaam',lang:'Taal',country:'Land',cur:'Getoonde valuta (max. 4)',hcur:'Tik om een valuta te kiezen',mark:'Prijsmarge % (optioneel)',
     ovr:'Handmatige koers (1 USD = ?) – optioneel',hovr:'Leeg laten voor de automatische koers.',save:'Opslaan',cancel:'Annuleren',upd:'Laatst bijgewerkt',foot:'Prijzen zijn indicatief.',defShop:'Goudwinkel',pure:'Puur goud'}
 };
@@ -176,7 +177,8 @@ function applyLang(){
   document.documentElement.lang=S.lang; document.documentElement.dir = S.lang==='ar'?'rtl':'ltr';
   $('shopName').textContent = S.shop || t('defShop'); $('subTitle').textContent = t('sub');
   $('spotLbl').textContent = t('spot'); $('tGram').textContent=t('gram'); $('tOunce').textContent=t('ounce');
-  $('foot').textContent = t('foot'); document.title = (S.shop||t('defShop'))+' – '+t('sub');
+  $('foot').textContent = t('foot') + (window.Android&&Android.version? ' · v'+Android.version() : '');
+  const ub=$('updBtn'); if(window._upd){ ub.style.display=''; ub.textContent='⬇ '+t('update')+' '+window._upd }  document.title = (S.shop||t('defShop'))+' – '+t('sub');
 }
 
 function render(){
@@ -236,6 +238,8 @@ $('setBtn').onclick = openSettings;
 document.querySelector('.tabs').onclick = e => { const u=e.target.dataset.u; if(u){ S.unit=u; save('gold.settings',S); prev={}; render() } };
 $('fsBtn').onclick = () => { try{ document.fullscreenElement? document.exitFullscreen() : document.documentElement.requestFullscreen() }catch(e){} };
 
+window.goldUpdate = n => { window._upd=n; applyLang() };
+$('updBtn').onclick = () => { try{ Android.update() }catch(e){} };
 render(); updateGold(); updateFX();
 setInterval(updateGold, GOLD_EVERY); setInterval(updateFX, FX_EVERY);
 setInterval(render, 5000);
