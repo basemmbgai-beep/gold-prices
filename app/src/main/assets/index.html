@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>أسعار الذهب المباشرة</title>
+<style>
+:root{
+  --bg:#0b1020; --card:#141b33; --card2:#1a2342; --line:#2a3560; --gold:#f2c14e; --gold2:#b8860b;
+  --text:#eef1fb; --mute:#97a0c4; --up:#2ecc71; --down:#ff5c5c;
+  --fs:clamp(14px, 2.4vw + 8px, 26px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;font-size:var(--fs)}
+body{min-height:100vh;min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.app{max-width:1400px;margin:0 auto;padding:.6em;display:flex;flex-direction:column;gap:.6em;min-height:100dvh}
+header{display:flex;align-items:center;gap:.6em;justify-content:space-between;background:linear-gradient(135deg,#1c2a7a,#0f1650);border-radius:1em;padding:.7em .9em}
+.brand{display:flex;align-items:center;gap:.5em;min-width:0}
+.brand .logo{width:1.9em;height:1.9em;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ffe9a6,var(--gold) 60%,var(--gold2));flex:none;box-shadow:0 0 .8em #f2c14e55}
+.brand h1{margin:0;font-size:1.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;color:#b9c2ff;font-size:.62em}
+.tools{display:flex;gap:.4em;flex:none}
+.btn{background:#ffffff1a;border:1px solid #ffffff22;color:var(--text);border-radius:.7em;padding:.45em .7em;font:inherit;font-size:.8em;cursor:pointer}
+.btn:active{transform:scale(.96)}
+.btn.gold{background:var(--gold);color:#222;border-color:var(--gold);font-weight:700}
+.spot{display:grid;grid-template-columns:1fr auto;gap:.4em;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:1em;padding:.8em 1em}
+.spot .lbl{color:var(--mute);font-size:.7em}
+.spot .big{font-size:2em;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;direction:ltr;text-align:start}
+.spot .chg{font-size:.9em;font-weight:700;direction:ltr}
+.up{color:var(--up)} .down{color:var(--down)}
+.status{display:flex;align-items:center;gap:.4em;font-size:.65em;color:var(--mute)}
+.dot{width:.7em;height:.7em;border-radius:50%;background:#777}
+.dot.live{background:var(--up);animation:pulse 1.2s infinite}
+.dot.off{background:var(--down)}
+@keyframes pulse{50%{opacity:.35}}
+.tabs{display:flex;gap:.4em}
+.tabs button{flex:1;background:var(--card);border:1px solid var(--line);color:var(--mute);border-radius:.8em;padding:.5em;font:inherit;font-size:.8em;cursor:pointer}
+.tabs button.on{background:var(--card2);color:var(--gold);border-color:var(--gold)}
+.table{background:var(--card);border:1px solid var(--line);border-radius:1em;overflow:hidden}
+.row{display:grid;grid-template-columns:1.1fr repeat(var(--n),1.4fr);align-items:center;padding:.75em .9em;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row.head{background:var(--card2);color:var(--mute);font-size:.7em;padding:.6em .9em}
+.row .k{font-weight:800}
+.row .k small{display:block;color:var(--mute);font-weight:400;font-size:.6em}
+.cell{text-align:end;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr;transition:background .3s;border-radius:.4em;padding:.1em .3em}
+.cell.fu{background:#2ecc7133;color:var(--up)} .cell.fd{background:#ff5c5c33;color:var(--down)}
+.head .cell{font-weight:700}
+footer{color:var(--mute);font-size:.6em;text-align:center;margin-top:auto;padding:.4em}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:10}
+.modal.show{display:flex}
+.sheet{background:var(--card);width:min(720px,100%);max-height:92dvh;overflow:auto;border-radius:1.2em 1.2em 0 0;padding:1em;border:1px solid var(--line)}
+@media(min-width:700px){.modal{align-items:center}.sheet{border-radius:1.2em}}
+.sheet h2{margin:.1em 0 .6em;font-size:1.1em}
+.field{margin:.7em 0}
+.field>label{display:block;color:var(--mute);font-size:.75em;margin-bottom:.3em}
+select,input[type=text],input[type=number]{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:.6em;padding:.55em;font:inherit;font-size:.85em}
+.chips{display:flex;flex-wrap:wrap;gap:.4em}
+.chip{padding:.4em .8em;border-radius:2em;border:1px solid var(--line);background:var(--bg);color:var(--mute);font-size:.8em;cursor:pointer;user-select:none}
+.chip.on{background:var(--gold);color:#222;border-color:var(--gold);font-weight:700}
+.ovr{display:grid;grid-template-columns:5em 1fr;gap:.4em;align-items:center;margin:.3em 0;font-size:.8em}
+.sheet .actions{display:flex;gap:.5em;margin-top:1em}
+.sheet .actions .btn{flex:1;text-align:center}
+.hint{color:var(--mute);font-size:.65em;margin-top:.3em}
+@media(min-width:900px){.app{padding:1em}.spot .big{font-size:2.6em}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><div class="logo"></div><div><h1 id="shopName"></h1><small id="subTitle"></small></div></div>
+    <div class="tools"><button class="btn" id="fsBtn">⛶</button><button class="btn gold" id="setBtn">⚙</button></div>
+  </header>
+
+  <section class="spot">
+    <div><div class="lbl" id="spotLbl"></div><div class="big" id="spotPrice">—</div></div>
+    <div style="text-align:end"><div class="chg" id="spotChg"></div><div class="status"><span class="dot" id="dot"></span><span id="statusTxt"></span></div></div>
+  </section>
+
+  <div class="tabs"><button data-u="gram" id="tGram"></button><button data-u="ounce" id="tOunce"></button></div>
+
+  <section class="table" id="table"></section>
+  <footer id="foot"></footer>
+</div>
+
+<div class="modal" id="modal"><div class="sheet">
+  <h2 id="hSet"></h2>
+  <div class="field"><label id="lShop"></label><input type="text" id="inShop"></div>
+  <div class="field"><label id="lLang"></label>
+    <select id="inLang"><option value="ar">العربية</option><option value="tr">Türkçe</option><option value="en">English</option><option value="nl">Nederlands</option></select></div>
+  <div class="field"><label id="lCountry"></label><select id="inCountry"></select></div>
+  <div class="field"><label id="lCur"></label><div class="chips" id="curChips"></div><div class="hint" id="hCur"></div></div>
+  <div class="field"><label id="lMark"></label><input type="number" step="0.1" id="inMark"></div>
+  <div class="field"><label id="lOvr"></label><div id="ovrBox"></div><div class="hint" id="hOvr"></div></div>
+  <div class="actions"><button class="btn" id="cancel"></button><button class="btn gold" id="save"></button></div>
+</div></div>
+
+<script>
+const OZ = 31.1035, GOLD_EVERY = 10000, FX_EVERY = 300000;
+const KARATS = [24,22,21,18,14];
+const CUR = {
+  TRY:{s:'₺',d:2},USD:{s:'$',d:2},EUR:{s:'€',d:2},GBP:{s:'£',d:2},SYP:{s:'ل.س',d:0},
+  SAR:{s:'ر.س',d:2},AED:{s:'د.إ',d:2},JOD:{s:'د.أ',d:3},LBP:{s:'ل.ل',d:0},IQD:{s:'د.ع',d:0},
+  EGP:{s:'ج.م',d:2},CHF:{s:'CHF',d:2},KWD:{s:'د.ك',d:3},QAR:{s:'ر.ق',d:2}
+};
+const COUNTRIES = [
+  {id:'TR',f:'🇹🇷',n:{ar:'تركيا',tr:'Türkiye',en:'Turkey',nl:'Turkije'},c:['TRY','USD','EUR'],l:'tr'},
+  {id:'SY',f:'🇸🇾',n:{ar:'سوريا',tr:'Suriye',en:'Syria',nl:'Syrië'},c:['SYP','USD','EUR','TRY'],l:'ar'},
+  {id:'NL',f:'🇳🇱',n:{ar:'هولندا',tr:'Hollanda',en:'Netherlands',nl:'Nederland'},c:['EUR','USD','TRY'],l:'nl'},
+  {id:'DE',f:'🇩🇪',n:{ar:'ألمانيا',tr:'Almanya',en:'Germany',nl:'Duitsland'},c:['EUR','USD','TRY'],l:'en'},
+  {id:'FR',f:'🇫🇷',n:{ar:'فرنسا',tr:'Fransa',en:'France',nl:'Frankrijk'},c:['EUR','USD','GBP'],l:'en'},
+  {id:'BE',f:'🇧🇪',n:{ar:'بلجيكا',tr:'Belçika',en:'Belgium',nl:'België'},c:['EUR','USD','GBP'],l:'nl'},
+  {id:'GB',f:'🇬🇧',n:{ar:'بريطانيا',tr:'Birleşik Krallık',en:'United Kingdom',nl:'Verenigd Koninkrijk'},c:['GBP','USD','EUR'],l:'en'},
+  {id:'CH',f:'🇨🇭',n:{ar:'سويسرا',tr:'İsviçre',en:'Switzerland',nl:'Zwitserland'},c:['CHF','EUR','USD'],l:'en'},
+  {id:'SA',f:'🇸🇦',n:{ar:'السعودية',tr:'Suudi Arabistan',en:'Saudi Arabia',nl:'Saoedi-Arabië'},c:['SAR','USD','EUR'],l:'ar'},
+  {id:'AE',f:'🇦🇪',n:{ar:'الإمارات',tr:'BAE',en:'UAE',nl:'VAE'},c:['AED','USD','EUR'],l:'ar'},
+  {id:'JO',f:'🇯🇴',n:{ar:'الأردن',tr:'Ürdün',en:'Jordan',nl:'Jordanië'},c:['JOD','USD','EUR'],l:'ar'},
+  {id:'LB',f:'🇱🇧',n:{ar:'لبنان',tr:'Lübnan',en:'Lebanon',nl:'Libanon'},c:['USD','LBP','EUR'],l:'ar'},
+  {id:'IQ',f:'🇮🇶',n:{ar:'العراق',tr:'Irak',en:'Iraq',nl:'Irak'},c:['IQD','USD','EUR'],l:'ar'},
+  {id:'EG',f:'🇪🇬',n:{ar:'مصر',tr:'Mısır',en:'Egypt',nl:'Egypte'},c:['EGP','USD','EUR'],l:'ar'},
+  {id:'KW',f:'🇰🇼',n:{ar:'الكويت',tr:'Kuveyt',en:'Kuwait',nl:'Koeweit'},c:['KWD','USD','EUR'],l:'ar'}
+];
+const T = {
+  ar:{sub:'أسعار الذهب المباشرة',spot:'الأونصة العالمية (XAU/USD)',gram:'غرام',ounce:'أونصة',k:'عيار',live:'مباشر · تحديث كل ١٠ ثوانٍ',off:'لا يوجد اتصال – آخر سعر محفوظ',
+    set:'الإعدادات',shop:'اسم المحل',lang:'اللغة',country:'الدولة',cur:'العملات المعروضة (حتى ٤)',hcur:'اضغط لاختيار/إلغاء العملة',mark:'هامش على السعر % (اختياري)',
+    ovr:'سعر صرف يدوي (1 دولار = ؟) – اختياري',hovr:'اتركه فارغاً لاستخدام السعر التلقائي. مفيد لليرة السورية لأن السعر الرسمي يختلف عن سعر السوق.',
+    save:'حفظ',cancel:'إلغاء',upd:'آخر تحديث',foot:'الأسعار إرشادية، المصدر: أسعار الذهب العالمية وأسعار الصرف. تأكد من السعر في المحل قبل البيع.',defShop:'محل الذهب',pure:'ذهب خالص'},
+  tr:{sub:'Canlı Altın Fiyatları',spot:'Global Ons (XAU/USD)',gram:'Gram',ounce:'Ons',k:'Ayar',live:'Canlı · 10 sn’de bir güncellenir',off:'Bağlantı yok – son kayıtlı fiyat',
+    set:'Ayarlar',shop:'Dükkan adı',lang:'Dil',country:'Ülke',cur:'Gösterilecek para birimleri (en çok 4)',hcur:'Seçmek/kaldırmak için dokunun',mark:'Fiyat farkı % (isteğe bağlı)',
+    ovr:'Manuel kur (1 USD = ?) – isteğe bağlı',hovr:'Otomatik kur için boş bırakın.',save:'Kaydet',cancel:'İptal',upd:'Son güncelleme',foot:'Fiyatlar bilgilendirme amaçlıdır.',defShop:'Kuyumcu',pure:'Saf altın'},
+  en:{sub:'Live Gold Prices',spot:'World Ounce (XAU/USD)',gram:'Gram',ounce:'Ounce',k:'Karat',live:'Live · updates every 10 s',off:'Offline – showing last saved price',
+    set:'Settings',shop:'Shop name',lang:'Language',country:'Country',cur:'Currencies shown (up to 4)',hcur:'Tap to toggle a currency',mark:'Price margin % (optional)',
+    ovr:'Manual rate (1 USD = ?) – optional',hovr:'Leave empty to use the automatic rate.',save:'Save',cancel:'Cancel',upd:'Last update',foot:'Prices are indicative only.',defShop:'Gold Shop',pure:'Pure gold'},
+  nl:{sub:'Live goudprijzen',spot:'Wereldwijde troy ounce (XAU/USD)',gram:'Gram',ounce:'Ounce',k:'Karaat',live:'Live · ververst elke 10 s',off:'Offline – laatst opgeslagen prijs',
+    set:'Instellingen',shop:'Winkelnaam',lang:'Taal',country:'Land',cur:'Getoonde valuta (max. 4)',hcur:'Tik om een valuta te kiezen',mark:'Prijsmarge % (optioneel)',
+    ovr:'Handmatige koers (1 USD = ?) – optioneel',hovr:'Leeg laten voor de automatische koers.',save:'Opslaan',cancel:'Annuleren',upd:'Laatst bijgewerkt',foot:'Prijzen zijn indicatief.',defShop:'Goudwinkel',pure:'Puur goud'}
+};
+
+const $ = id => document.getElementById(id);
+const load = (k,d) => { try{ const v = localStorage.getItem(k); return v? JSON.parse(v):d }catch(e){return d} };
+const save = (k,v) => { try{ localStorage.setItem(k, JSON.stringify(v)) }catch(e){} };
+
+let S = Object.assign({shop:'',lang:'ar',country:'TR',cur:['TRY','USD','EUR'],unit:'gram',mark:0,ovr:{}}, load('gold.settings',{}));
+let ounceUSD = load('gold.last',{}).p || 0;
+let lastTs = load('gold.last',{}).t || 0;
+let rates = load('gold.rates',{}).r || {};
+let online = false, prev = {};
+
+const t = k => (T[S.lang]||T.en)[k];
+const country = () => COUNTRIES.find(c=>c.id===S.country)||COUNTRIES[0];
+const loc = () => ({ar:'ar-EG',tr:'tr-TR',en:'en-US',nl:'nl-NL'}[S.lang]);
+const rate = c => (+S.ovr[c] > 0 ? +S.ovr[c] : (c==='USD'?1:rates[c]));
+function fmt(v,c){ if(!isFinite(v)) return '—'; const d=CUR[c].d; return new Intl.NumberFormat(loc(),{minimumFractionDigits:d,maximumFractionDigits:d,numberingSystem:'latn'}).format(v) }
+
+async function getJSON(url){ const r = await fetch(url,{cache:'no-store'}); if(!r.ok) throw 0; return r.json() }
+
+async function updateGold(){
+  let p=null, base=null;
+  try{ const j = await getJSON('https://api.gold-api.com/price/XAU'); p = +j.price }catch(e){}
+  if(!p){ try{ const j = await getJSON('https://data-asg.goldprice.org/dbXRates/USD'); const i=j.items[0]; p=+i.xauPrice; base=+i.xauClose }catch(e){} }
+  if(p>0){ ounceUSD=p; lastTs=Date.now(); online=true; save('gold.last',{p,t:lastTs});
+    const today = new Date().toISOString().slice(0,10); let b = load('gold.base',{});
+    if(base) b={d:today,p:base}; else if(b.d!==today) b={d:today,p};
+    save('gold.base',b);
+  } else online=false;
+  render();
+}
+async function updateFX(){
+  let r=null;
+  try{ const j = await getJSON('https://open.er-api.com/v6/latest/USD'); if(j.rates) r=j.rates }catch(e){}
+  if(!r){ try{ const j = await getJSON('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json'); r={}; for(const k in j.usd) r[k.toUpperCase()]=j.usd[k] }catch(e){} }
+  if(r){ rates=r; save('gold.rates',{r,t:Date.now()}); render() }
+}
+
+function applyLang(){
+  document.documentElement.lang=S.lang; document.documentElement.dir = S.lang==='ar'?'rtl':'ltr';
+  $('shopName').textContent = S.shop || t('defShop'); $('subTitle').textContent = t('sub');
+  $('spotLbl').textContent = t('spot'); $('tGram').textContent=t('gram'); $('tOunce').textContent=t('ounce');
+  $('foot').textContent = t('foot'); document.title = (S.shop||t('defShop'))+' – '+t('sub');
+}
+
+function render(){
+  applyLang();
+  // spot
+  $('spotPrice').textContent = ounceUSD? '$ '+fmt(ounceUSD,'USD') : '—';
+  const b = load('gold.base',{}).p;
+  if(b && ounceUSD){ const pc=(ounceUSD-b)/b*100; const e=$('spotChg'); e.textContent=(pc>=0?'▲ ':'▼ ')+Math.abs(pc).toFixed(2)+'%'; e.className='chg '+(pc>=0?'up':'down'); }
+  const stale = Date.now()-lastTs > 40000;
+  $('dot').className='dot '+(online&&!stale?'live':'off');
+  $('statusTxt').textContent = (online&&!stale? t('live') : t('off')) + (lastTs? ' · '+t('upd')+' '+new Date(lastTs).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit',second:'2-digit',numberingSystem:'latn'}):'');
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.u===S.unit));
+  // table
+  const cur = S.cur.filter(c=>c==='USD'||rates[c]||+S.ovr[c]>0);
+  const tbl=$('table'); tbl.style.setProperty('--n',Math.max(cur.length,1));
+  let h = `<div class="row head" style="--n:${cur.length}"><div>${t('k')}</div>` + cur.map(c=>`<div class="cell">${CUR[c].s} ${c}</div>`).join('')+'</div>';
+  const mk = 1+(+S.mark||0)/100, div = S.unit==='gram'?OZ:1;
+  for(const k of KARATS){
+    h += `<div class="row" style="--n:${cur.length}"><div class="k">${k}K<small>${(k/24*1000).toFixed(0)}‰</small></div>`;
+    for(const c of cur){
+      const id=k+c, v = ounceUSD? ounceUSD*rate(c)*(k/24)*mk/div : NaN, txt=fmt(v,c);
+      let cls='cell'; if(prev[id]!==undefined && prev[id]!==txt){ cls += (v>(prev[id+'n']||0)?' fu':' fd') }
+      prev[id]=txt; prev[id+'n']=v;
+      h += `<div class="${cls}" data-id="${id}">${txt}</div>`;
+    }
+    h += '</div>';
+  }
+  tbl.innerHTML=h;
+  setTimeout(()=>document.querySelectorAll('.fu,.fd').forEach(e=>e.classList.remove('fu','fd')),1200);
+}
+
+// settings UI
+let draft;
+function openSettings(){
+  draft = JSON.parse(JSON.stringify(S));
+  $('hSet').textContent=t('set'); $('lShop').textContent=t('shop'); $('lLang').textContent=t('lang'); $('lCountry').textContent=t('country');
+  $('lCur').textContent=t('cur'); $('hCur').textContent=t('hcur'); $('lMark').textContent=t('mark'); $('lOvr').textContent=t('ovr'); $('hOvr').textContent=t('hovr');
+  $('save').textContent=t('save'); $('cancel').textContent=t('cancel');
+  $('inShop').value=draft.shop; $('inLang').value=draft.lang; $('inMark').value=draft.mark||'';
+  $('inCountry').innerHTML = COUNTRIES.map(c=>`<option value="${c.id}">${c.f} ${c.n[draft.lang]}</option>`).join(''); $('inCountry').value=draft.country;
+  drawChips(); $('modal').classList.add('show');
+}
+function drawChips(){
+  $('curChips').innerHTML = Object.keys(CUR).map(c=>`<span class="chip ${draft.cur.includes(c)?'on':''}" data-c="${c}">${c}</span>`).join('');
+  $('ovrBox').innerHTML = draft.cur.filter(c=>c!=='USD').map(c=>`<div class="ovr"><span>${c}</span><input type="number" step="any" data-o="${c}" value="${draft.ovr[c]||''}" placeholder="${rates[c]?rates[c].toFixed(4):''}"></div>`).join('');
+}
+$('curChips').onclick = e => { const c=e.target.dataset.c; if(!c) return;
+  const i=draft.cur.indexOf(c); if(i>=0){ if(draft.cur.length>1) draft.cur.splice(i,1) } else if(draft.cur.length<4) draft.cur.push(c);
+  drawChips() };
+$('ovrBox').oninput = e => { const c=e.target.dataset.o; if(c) draft.ovr[c]=e.target.value };
+$('inCountry').onchange = e => { draft.country=e.target.value; const c=COUNTRIES.find(x=>x.id===draft.country); draft.cur=c.c.slice(); draft.lang=c.l; $('inLang').value=draft.lang; drawChips() };
+$('inLang').onchange = e => { draft.lang=e.target.value; $('inCountry').innerHTML = COUNTRIES.map(c=>`<option value="${c.id}">${c.f} ${c.n[draft.lang]}</option>`).join(''); $('inCountry').value=draft.country };
+$('save').onclick = () => { draft.shop=$('inShop').value.trim(); draft.mark=+$('inMark').value||0; S=draft; save('gold.settings',S); prev={}; $('modal').classList.remove('show'); render() };
+$('cancel').onclick = () => $('modal').classList.remove('show');
+$('modal').onclick = e => { if(e.target.id==='modal') $('modal').classList.remove('show') };
+$('setBtn').onclick = openSettings;
+document.querySelector('.tabs').onclick = e => { const u=e.target.dataset.u; if(u){ S.unit=u; save('gold.settings',S); prev={}; render() } };
+$('fsBtn').onclick = () => { try{ document.fullscreenElement? document.exitFullscreen() : document.documentElement.requestFullscreen() }catch(e){} };
+
+render(); updateGold(); updateFX();
+setInterval(updateGold, GOLD_EVERY); setInterval(updateFX, FX_EVERY);
+setInterval(render, 5000);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ updateGold() } });
+</script>
+</body>
+</html>
