@@ -5,6 +5,7 @@ import android.app.DownloadManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.IntentFilter;
 import android.net.Uri;
 import android.os.Build;
@@ -19,7 +20,6 @@ import android.webkit.WebViewClient;
 import android.widget.Toast;
 import android.view.WindowManager;
 import androidx.core.content.FileProvider;
-import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.BufferedReader;
 import java.io.File;
@@ -30,7 +30,6 @@ import java.net.URL;
 public class MainActivity extends Activity {
     // Releases are read from this (public) GitHub repository.
     static final String REPO = "basemmbgai-beep/gold-prices";
-    static final long CHECK_EVERY_MS = 30 * 60 * 1000L;
 
     private WebView web;
     private String apkUrl, newName;
@@ -51,12 +50,22 @@ public class MainActivity extends Activity {
         });
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
-        h.postDelayed(new Runnable() { public void run() { checkUpdate(); h.postDelayed(this, CHECK_EVERY_MS); } }, CHECK_EVERY_MS);
+        schedule();
     }
+
+    private int intervalSec() { return getSharedPreferences("gold", MODE_PRIVATE).getInt("interval", 60); }
+    private final Runnable tick = new Runnable() { public void run() { checkUpdate(); h.postDelayed(this, intervalSec() * 1000L); } };
+    private void schedule() { h.removeCallbacks(tick); h.postDelayed(tick, intervalSec() * 1000L); }
 
     class Bridge {
         @JavascriptInterface public String version() {
             try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; }
+        }
+        @JavascriptInterface public int getInterval() { return intervalSec(); }
+        @JavascriptInterface public void setInterval(int sec) {
+            final int v = Math.max(30, Math.min(3600, sec));
+            getSharedPreferences("gold", MODE_PRIVATE).edit().putInt("interval", v).apply();
+            runOnUiThread(new Runnable() { public void run() { schedule(); } });
         }
         @JavascriptInterface public void update() { runOnUiThread(new Runnable() { public void run() { startUpdate(); } }); }
     }
@@ -68,23 +77,17 @@ public class MainActivity extends Activity {
     private void checkUpdate() {
         new Thread(new Runnable() { public void run() {
             try {
-                HttpURLConnection c = (HttpURLConnection) new URL("https://api.github.com/repos/" + REPO + "/releases/latest").openConnection();
+                // /releases/latest redirects to /releases/tag/vN : no API rate limit.
+                HttpURLConnection c = (HttpURLConnection) new URL("https://github.com/" + REPO + "/releases/latest").openConnection();
+                c.setInstanceFollowRedirects(false);
                 c.setRequestProperty("User-Agent", "gold-prices-app");
-                c.setRequestProperty("Accept", "application/vnd.github+json");
                 c.setConnectTimeout(10000); c.setReadTimeout(10000);
-                if (c.getResponseCode() != 200) return;
-                StringBuilder sb = new StringBuilder(); String line;
-                BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream()));
-                while ((line = r.readLine()) != null) sb.append(line);
-                JSONObject j = new JSONObject(sb.toString());
-                int code = Integer.parseInt(j.getString("tag_name").replaceAll("\\D", ""));
-                JSONArray assets = j.getJSONArray("assets"); String url = null;
-                for (int i = 0; i < assets.length(); i++) {
-                    JSONObject a = assets.getJSONObject(i);
-                    if (a.getString("name").endsWith(".apk")) { url = a.getString("browser_download_url"); break; }
-                }
-                if (url != null && code > currentCode()) {
-                    apkUrl = url; newName = j.optString("name", "v" + code);
+                String loc = c.getHeaderField("Location");
+                if (loc == null) return;
+                int code = Integer.parseInt(loc.substring(loc.lastIndexOf('/') + 1).replaceAll("\\D", ""));
+                if (code > currentCode()) {
+                    apkUrl = "https://github.com/" + REPO + "/releases/latest/download/gold-prices.apk";
+                    newName = String.format(java.util.Locale.US, "1.%02d", code);
                     runOnUiThread(new Runnable() { public void run() {
                         web.evaluateJavascript("window.goldUpdate && window.goldUpdate(" + JSONObject.quote(newName) + ")", null);
                     } });

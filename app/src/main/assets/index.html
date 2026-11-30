@@ -96,6 +96,20 @@ select,input[type=text],input[type=number]{width:100%;background:var(--bg);color
   <div class="actions"><button class="btn" id="cancel"></button><button class="btn gold" id="save"></button></div>
 </div></div>
 
+<div class="modal" id="adminModal"><div class="sheet">
+  <h2>حساب المدير</h2>
+  <div id="admLogin">
+    <div class="hint" id="admMsg" style="font-size:.8em"></div>
+    <div class="field"><input type="password" id="admPin" autocomplete="off"></div>
+    <div class="actions"><button class="btn" id="admCancel1">إلغاء</button><button class="btn gold" id="admEnter">دخول</button></div>
+  </div>
+  <div id="admPanel" style="display:none">
+    <div class="field"><label>فحص التحديث كل (ثانية) – من 30 إلى 3600</label><input type="number" id="admInt" min="30" max="3600"></div>
+    <div class="field"><label>كلمة مرور مدير جديدة (اختياري)</label><input type="password" id="admNewPin" autocomplete="off"></div>
+    <div class="actions"><button class="btn" id="admCancel2">إغلاق</button><button class="btn gold" id="admSave">حفظ</button></div>
+  </div>
+</div></div>
+
 <script>
 const OZ = 31.1035, GOLD_EVERY = 10000, FX_EVERY = 300000;
 const KARATS = [24,22,21,18,14];
@@ -240,6 +254,23 @@ $('fsBtn').onclick = () => { try{ document.fullscreenElement? document.exitFulls
 
 window.goldUpdate = n => { window._upd=n; applyLang() };
 $('updBtn').onclick = () => { try{ Android.update() }catch(e){} };
+
+// ---- hidden admin: tap the logo 10 times ----
+const hashPin = x => { let h=5381; for(const c of String(x)) h=((h<<5)+h+c.charCodeAt(0))|0; return String(h) };
+let taps=0, tapT;
+document.querySelector('.brand .logo').onclick = () => { taps++; clearTimeout(tapT); tapT=setTimeout(()=>taps=0,3000);
+  if(taps>=10){ taps=0; const pin=load('gold.pin','');
+    $('admMsg').textContent = pin? 'أدخل كلمة مرور المدير' : 'أول مرة: اختر كلمة مرور للمدير';
+    $('admPin').value=''; $('admLogin').style.display=''; $('admPanel').style.display='none'; $('adminModal').classList.add('show'); } };
+$('admEnter').onclick = () => { const v=$('admPin').value; if(!v) return; const pin=load('gold.pin','');
+  if(!pin) save('gold.pin',hashPin(v)); else if(pin!==hashPin(v)){ $('admMsg').textContent='كلمة المرور خاطئة'; return }
+  $('admLogin').style.display='none'; $('admPanel').style.display='';
+  let iv=60; try{ iv=Android.getInterval() }catch(e){} $('admInt').value=iv; $('admNewPin').value=''; };
+$('admSave').onclick = () => { const n=Math.max(30,Math.min(3600,+$('admInt').value||60));
+  try{ Android.setInterval(n) }catch(e){}
+  const np=$('admNewPin').value; if(np) save('gold.pin',hashPin(np));
+  $('adminModal').classList.remove('show'); };
+$('admCancel1').onclick = $('admCancel2').onclick = () => $('adminModal').classList.remove('show');
 render(); updateGold(); updateFX();
 setInterval(updateGold, GOLD_EVERY); setInterval(updateFX, FX_EVERY);
 setInterval(render, 5000);

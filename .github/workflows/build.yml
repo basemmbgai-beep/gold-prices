@@ -16,10 +16,21 @@ jobs:
         with: { gradle-version: 8.7 }
       - name: Version
         run: echo "VNAME=$(printf '1.%02d' $GITHUB_RUN_NUMBER)" >> $GITHUB_ENV
-      - name: Build APK
-        run: gradle assembleDebug --no-daemon -PvCode=$GITHUB_RUN_NUMBER -PvName=$VNAME
+      - name: Restore release key
+        env:
+          KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.KS_PASS }}
+        run: |
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ]; then
+            echo "::error::Missing secrets KEYSTORE_BASE64 / KS_PASS (Settings > Secrets and variables > Actions)"; exit 1
+          fi
+          echo "$KS_B64" | base64 -d > app/release.keystore
+      - name: Build signed APK
+        env:
+          KS_PASS: ${{ secrets.KS_PASS }}
+        run: gradle assembleRelease --no-daemon -PvCode=$GITHUB_RUN_NUMBER -PvName=$VNAME
       - name: Rename
-        run: cp app/build/outputs/apk/debug/app-debug.apk gold-prices.apk
+        run: cp app/build/outputs/apk/release/app-release.apk gold-prices.apk
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.run_number }}
