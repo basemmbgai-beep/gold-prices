@@ -47,6 +47,7 @@ header{display:flex;align-items:center;gap:.6em;justify-content:space-between;ba
 .cell{text-align:end;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr;transition:background .3s;border-radius:.4em;padding:.1em .3em}
 .cell.fu{background:#2ecc7133;color:var(--up)} .cell.fd{background:#ff5c5c33;color:var(--down)}
 .head .cell{font-weight:700}
+#coins,#fx{margin-top:0}
 footer{color:var(--mute);font-size:.6em;text-align:center;margin-top:auto;padding:.4em}
 .modal{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:10}
 .modal.show{display:flex}
@@ -81,6 +82,8 @@ select,input[type=text],input[type=number]{width:100%;background:var(--bg);color
   <div class="tabs"><button data-u="gram" id="tGram"></button><button data-u="ounce" id="tOunce"></button></div>
 
   <section class="table" id="table"></section>
+  <section class="table" id="coins"></section>
+  <section class="table" id="fx"></section>
   <footer id="foot"></footer>
 </div>
 
@@ -116,7 +119,7 @@ const KARATS = [24,22,21,18,14];
 const CUR = {
   TRY:{s:'₺',d:2},USD:{s:'$',d:2},EUR:{s:'€',d:2},GBP:{s:'£',d:2},SYP:{s:'ل.س',d:0},
   SAR:{s:'ر.س',d:2},AED:{s:'د.إ',d:2},JOD:{s:'د.أ',d:3},LBP:{s:'ل.ل',d:0},IQD:{s:'د.ع',d:0},
-  EGP:{s:'ج.م',d:2},CHF:{s:'CHF',d:2},KWD:{s:'د.ك',d:3},QAR:{s:'ر.ق',d:2}
+  EGP:{s:'ج.م',d:2},JPY:{s:'¥',d:2},CAD:{s:'C$',d:2},AUD:{s:'A$',d:2},CHF:{s:'CHF',d:2},KWD:{s:'د.ك',d:3},QAR:{s:'ر.ق',d:2}
 };
 const COUNTRIES = [
   {id:'TR',f:'🇹🇷',n:{ar:'تركيا',tr:'Türkiye',en:'Turkey',nl:'Turkije'},c:['TRY','USD','EUR'],l:'tr'},
@@ -136,21 +139,36 @@ const COUNTRIES = [
   {id:'KW',f:'🇰🇼',n:{ar:'الكويت',tr:'Kuveyt',en:'Kuwait',nl:'Koeweit'},c:['KWD','USD','EUR'],l:'ar'}
 ];
 const T = {
-  ar:{update:'تحديث',sub:'أسعار الذهب المباشرة',spot:'الأونصة العالمية (XAU/USD)',gram:'غرام',ounce:'أونصة',k:'عيار',live:'مباشر · تحديث كل ١٠ ثوانٍ',off:'لا يوجد اتصال – آخر سعر محفوظ',
+  ar:{coinsT:'القطع الذهبية',fxT:'أسعار العملات',update:'تحديث',sub:'أسعار الذهب المباشرة',spot:'الأونصة العالمية (XAU/USD)',gram:'غرام',ounce:'أونصة',k:'عيار',live:'مباشر · تحديث كل ١٠ ثوانٍ',off:'لا يوجد اتصال – آخر سعر محفوظ',
     set:'الإعدادات',shop:'اسم المحل',lang:'اللغة',country:'الدولة',cur:'العملات المعروضة (حتى ٤)',hcur:'اضغط لاختيار/إلغاء العملة',mark:'هامش على السعر % (اختياري)',
     ovr:'سعر صرف يدوي (1 دولار = ؟) – اختياري',hovr:'اتركه فارغاً لاستخدام السعر التلقائي. مفيد لليرة السورية لأن السعر الرسمي يختلف عن سعر السوق.',
     save:'حفظ',cancel:'إلغاء',upd:'آخر تحديث',foot:'الأسعار إرشادية، المصدر: أسعار الذهب العالمية وأسعار الصرف. تأكد من السعر في المحل قبل البيع.',defShop:'محل الذهب',pure:'ذهب خالص'},
-  tr:{update:'Güncelle',sub:'Canlı Altın Fiyatları',spot:'Global Ons (XAU/USD)',gram:'Gram',ounce:'Ons',k:'Ayar',live:'Canlı · 10 sn’de bir güncellenir',off:'Bağlantı yok – son kayıtlı fiyat',
+  tr:{coinsT:'Altın Çeşitleri',fxT:'Döviz Kurları',update:'Güncelle',sub:'Canlı Altın Fiyatları',spot:'Global Ons (XAU/USD)',gram:'Gram',ounce:'Ons',k:'Ayar',live:'Canlı · 10 sn’de bir güncellenir',off:'Bağlantı yok – son kayıtlı fiyat',
     set:'Ayarlar',shop:'Dükkan adı',lang:'Dil',country:'Ülke',cur:'Gösterilecek para birimleri (en çok 4)',hcur:'Seçmek/kaldırmak için dokunun',mark:'Fiyat farkı % (isteğe bağlı)',
     ovr:'Manuel kur (1 USD = ?) – isteğe bağlı',hovr:'Otomatik kur için boş bırakın.',save:'Kaydet',cancel:'İptal',upd:'Son güncelleme',foot:'Fiyatlar bilgilendirme amaçlıdır.',defShop:'Kuyumcu',pure:'Saf altın'},
-  en:{update:'Update',sub:'Live Gold Prices',spot:'World Ounce (XAU/USD)',gram:'Gram',ounce:'Ounce',k:'Karat',live:'Live · updates every 10 s',off:'Offline – showing last saved price',
+  en:{coinsT:'Gold Coins',fxT:'Exchange Rates',update:'Update',sub:'Live Gold Prices',spot:'World Ounce (XAU/USD)',gram:'Gram',ounce:'Ounce',k:'Karat',live:'Live · updates every 10 s',off:'Offline – showing last saved price',
     set:'Settings',shop:'Shop name',lang:'Language',country:'Country',cur:'Currencies shown (up to 4)',hcur:'Tap to toggle a currency',mark:'Price margin % (optional)',
     ovr:'Manual rate (1 USD = ?) – optional',hovr:'Leave empty to use the automatic rate.',save:'Save',cancel:'Cancel',upd:'Last update',foot:'Prices are indicative only.',defShop:'Gold Shop',pure:'Pure gold'},
-  nl:{update:'Update',sub:'Live goudprijzen',spot:'Wereldwijde troy ounce (XAU/USD)',gram:'Gram',ounce:'Ounce',k:'Karaat',live:'Live · ververst elke 10 s',off:'Offline – laatst opgeslagen prijs',
+  nl:{coinsT:'Gouden munten',fxT:'Wisselkoersen',update:'Update',sub:'Live goudprijzen',spot:'Wereldwijde troy ounce (XAU/USD)',gram:'Gram',ounce:'Ounce',k:'Karaat',live:'Live · ververst elke 10 s',off:'Offline – laatst opgeslagen prijs',
     set:'Instellingen',shop:'Winkelnaam',lang:'Taal',country:'Land',cur:'Getoonde valuta (max. 4)',hcur:'Tik om een valuta te kiezen',mark:'Prijsmarge % (optioneel)',
     ovr:'Handmatige koers (1 USD = ?) – optioneel',hovr:'Leeg laten voor de automatische koers.',save:'Opslaan',cancel:'Annuleren',upd:'Laatst bijgewerkt',foot:'Prijzen zijn indicatief.',defShop:'Goudwinkel',pure:'Puur goud'}
 };
 
+
+const COINS = [
+  {w:1.75, n:{ar:'ربع ليرة (Çeyrek)',tr:'Çeyrek Altın',en:'Quarter coin'}},
+  {w:3.50, n:{ar:'نصف ليرة (Yarım)',tr:'Yarım Altın',en:'Half coin'}},
+  {w:7.00, n:{ar:'ليرة كاملة (Tam)',tr:'Tam Altın',en:'Full coin'}},
+  {w:7.216,n:{ar:'ليرة أتا (Cumhuriyet)',tr:'Ata (Cumhuriyet) Altın',en:'Ata (Republic) coin'}}
+]; // gross weight in grams, 22K (0.916)
+const FXLIST = ['USD','EUR','GBP','CHF','SAR','AED','JPY','CAD','AUD','TRY'];
+const FXNAME = {
+  USD:{ar:'الدولار الأمريكي',tr:'Amerikan Doları',en:'US Dollar'}, EUR:{ar:'اليورو',tr:'Euro',en:'Euro'},
+  GBP:{ar:'الجنيه الإسترليني',tr:'İngiliz Sterlini',en:'British Pound'}, CHF:{ar:'الفرنك السويسري',tr:'İsviçre Frangı',en:'Swiss Franc'},
+  SAR:{ar:'الريال السعودي',tr:'Suudi Arabistan Riyali',en:'Saudi Riyal'}, AED:{ar:'الدرهم الإماراتي',tr:'BAE Dirhemi',en:'UAE Dirham'},
+  JPY:{ar:'الين الياباني',tr:'Japon Yeni',en:'Japanese Yen'}, CAD:{ar:'الدولار الكندي',tr:'Kanada Doları',en:'Canadian Dollar'},
+  AUD:{ar:'الدولار الأسترالي',tr:'Avustralya Doları',en:'Australian Dollar'}, TRY:{ar:'الليرة التركية',tr:'Türk Lirası',en:'Turkish Lira'}
+};
 const $ = id => document.getElementById(id);
 const load = (k,d) => { try{ const v = localStorage.getItem(k); return v? JSON.parse(v):d }catch(e){return d} };
 const save = (k,v) => { try{ localStorage.setItem(k, JSON.stringify(v)) }catch(e){} };
@@ -221,6 +239,28 @@ function render(){
     h += '</div>';
   }
   tbl.innerHTML=h;
+
+  // coins (Turkey)
+  const cb=$('coins');
+  if(S.country==='TR' && ounceUSD){
+    let c=`<div class="row head" style="--n:${cur.length}"><div>${t('coinsT')}</div>`+cur.map(x=>`<div class="cell">${x}</div>`).join('')+'</div>';
+    for(const co of COINS){
+      c+=`<div class="row" style="--n:${cur.length}"><div class="k">${co.n[S.lang]||co.n.en}<small>${co.w} g · 22K</small></div>`;
+      for(const x of cur){ const v=ounceUSD*rate(x)*(0.916*co.w/OZ)*mk; c+=`<div class="cell">${fmt(v,x)}</div>` }
+      c+='</div>';
+    }
+    cb.innerHTML=c; cb.style.display='';
+  } else cb.style.display='none';
+  // currency rates vs the first selected currency
+  const base=cur[0], fb=$('fx');
+  if(base && rate(base)){
+    let f=`<div class="row head" style="--n:1"><div>${t('fxT')}</div><div class="cell">1 = ${base}</div></div>`;
+    for(const x of FXLIST){ if(x===base || !(x==='USD'||rates[x])) continue;
+      const v=rate(base)/rate(x); const d=v<1?4:(v<100?3:2);
+      f+=`<div class="row" style="--n:1"><div class="k">${x}<small>${(FXNAME[x][S.lang]||FXNAME[x].en)}</small></div><div class="cell">${new Intl.NumberFormat(loc(),{minimumFractionDigits:d,maximumFractionDigits:d,numberingSystem:'latn'}).format(v)}</div></div>`;
+    }
+    fb.innerHTML=f; fb.style.display='';
+  } else fb.style.display='none';
   setTimeout(()=>document.querySelectorAll('.fu,.fd').forEach(e=>e.classList.remove('fu','fd')),1200);
 }
 
