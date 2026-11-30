@@ -108,7 +108,7 @@ public class MainActivity extends Activity {
                 int code = Integer.parseInt(loc.substring(loc.lastIndexOf('/') + 1).replaceAll("\\D", ""));
                 if (code > currentCode()) {
                     apkUrl = "https://github.com/" + REPO + "/releases/latest/download/gold-prices.apk";
-                    newName = String.format(java.util.Locale.US, "1.%02d", code);
+                    newName = String.format(java.util.Locale.US, "1.%02d", code - 4);
                     runOnUiThread(new Runnable() { public void run() {
                         notifyUpdate(newName);
                         web.evaluateJavascript("window.goldUpdate && window.goldUpdate(" + JSONObject.quote(newName) + ")", null);

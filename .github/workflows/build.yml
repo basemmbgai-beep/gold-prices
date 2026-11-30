@@ -15,7 +15,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 8.7 }
       - name: Version
-        run: echo "VNAME=$(printf '1.%02d' $GITHUB_RUN_NUMBER)" >> $GITHUB_ENV
+        run: echo "VNAME=$(printf '1.%02d' $((GITHUB_RUN_NUMBER-4)))" >> $GITHUB_ENV
       - name: Restore release key
         env:
           KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
