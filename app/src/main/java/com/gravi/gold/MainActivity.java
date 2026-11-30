@@ -2,6 +2,11 @@ package com.gravi.gold;
 
 import android.app.Activity;
 import android.app.DownloadManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.pm.PackageManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -50,7 +55,23 @@ public class MainActivity extends Activity {
         });
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED)
+            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
         schedule();
+    }
+
+    private void notifyUpdate(String name) {
+        SharedPreferences sp = getSharedPreferences("gold", MODE_PRIVATE);
+        if (name.equals(sp.getString("notified", ""))) return;   // one notification per version
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) return;
+        NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(new NotificationChannel("updates", "التحديثات", NotificationManager.IMPORTANCE_DEFAULT));
+        PendingIntent pi = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        Notification.Builder nb = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, "updates") : new Notification.Builder(this);
+        nb.setSmallIcon(android.R.drawable.stat_sys_download_done).setContentTitle("أسعار الذهب")
+          .setContentText("يتوفر تحديث جديد " + name + " – افتح التطبيق واضغط تحديث").setContentIntent(pi).setAutoCancel(true);
+        nm.notify(1, nb.build());
+        sp.edit().putString("notified", name).apply();
     }
 
     private int intervalSec() { return getSharedPreferences("gold", MODE_PRIVATE).getInt("interval", 60); }
@@ -89,6 +110,7 @@ public class MainActivity extends Activity {
                     apkUrl = "https://github.com/" + REPO + "/releases/latest/download/gold-prices.apk";
                     newName = String.format(java.util.Locale.US, "1.%02d", code);
                     runOnUiThread(new Runnable() { public void run() {
+                        notifyUpdate(newName);
                         web.evaluateJavascript("window.goldUpdate && window.goldUpdate(" + JSONObject.quote(newName) + ")", null);
                     } });
                 }
