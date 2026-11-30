@@ -4,8 +4,8 @@ android {
     compileSdk 34
     defaultConfig {
         applicationId "com.gravi.gold"; minSdk 24; targetSdk 34
-        versionCode (project.findProperty('vCode') ?: '1').toInteger()
-        versionName (project.findProperty('vName') ?: '1.01')
+        versionCode = Integer.parseInt((project.findProperty('vCode') ?: '1').toString())
+        versionName = (project.findProperty('vName') ?: '1.01').toString()
     }
     signingConfigs {
         release { storeFile file('release.keystore'); storePassword System.getenv('KS_PASS'); keyAlias 'gold'; keyPassword System.getenv('KS_PASS') }
